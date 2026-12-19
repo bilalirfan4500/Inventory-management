@@ -1,0 +1,9 @@
+Third-party OCR assets bundled for local browser processing:
+
+- Tesseract.js 6.0.1, Apache-2.0. See TESSERACT-JS-LICENSE.md.
+- Tesseract.js-core 6.1.2, Apache-2.0. See TESSERACT-CORE-LICENSE.txt.
+- @tesseract.js-data/eng 1.0.0, MIT. The bundled eng.traineddata.gz is from
+  the 4.0.0_best_int directory.
+
+The OCR worker, WebAssembly engine, and English language data are served from
+this application. No label image is sent to a third-party OCR service.

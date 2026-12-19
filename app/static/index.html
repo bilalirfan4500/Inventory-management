@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101010">
+    <title>Stockroom — Inventory, in control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/styles.css?v=orange-black-5">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-page="dashboard"><span class="brand-mark">S</span><span>stockroom<span class="brand-dot">.</span><small>INVENTORY OPERATIONS</small></span></a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav id="navigation">
+          <button class="nav-item active" data-page="dashboard"><span class="nav-icon">◫</span>Dashboard</button>
+          <button class="nav-item" data-page="warehouses"><span class="nav-icon">▤</span>Warehouses</button>
+          <button class="nav-item" data-page="capacity"><span class="nav-icon">▦</span>Rack capacity</button>
+          <button class="nav-item" data-page="products"><span class="nav-icon">◈</span>Items</button>
+          <button class="nav-item" data-page="add-product"><span class="nav-icon">＋</span>Add item</button>
+          <button class="nav-item" data-page="search"><span class="nav-icon">⌕</span>Item search</button>
+          <button class="nav-item" data-page="inventory"><span class="nav-icon">▦</span>Inventory</button>
+          <button class="nav-item" data-page="movements"><span class="nav-icon">⇄</span>Stock movements</button>
+          <button class="nav-item" data-page="analytics"><span class="nav-icon">▥</span>Analytics</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+          <div class="sidebar-user"><div class="avatar">MH</div><div><strong>Muhammad Hamza</strong><small>Warehouse employee</small></div><span class="user-menu">···</span></div>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">☰</button>
+          <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="pageTitle">Dashboard</strong></div>
+          <div class="topbar-actions"><span class="live-status"><i></i> All systems operational</span><button class="icon-button" title="Notifications" aria-label="Notifications">♧<span class="notification-dot"></span></button><div class="top-avatar">MH</div></div>
+        </header>
+        <section id="pageContent" class="page-content"><div class="loading-state"><span class="spinner"></span>Loading your workspace…</div></section>
+        <div id="toast" class="toast" role="status"></div>
+      </main>
+    </div>
+    <script src="/assets/ocr/tesseract.min.js?v=6.0.1" defer></script>
+    <script src="/assets/app.js?v=orange-black-5" defer></script>
+  </body>
+</html>
