@@ -45,7 +45,7 @@ function table(headers, rows, empty="Nothing to show yet.") {
   return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}"><div class="empty-state">${empty}</div></td></tr>`}</tbody></table></div>`;
 }
 function warehouseOptions(selected="") {
-  return state.warehouses.map(w=>`<option value="${w.id}" ${String(w.id)===String(selected)?"selected":""}>${escapeHtml(w.name)} — ${escapeHtml(w.location)}</option>`).join("");
+  return state.warehouses.map(w=>`<option value="${w.id}" ${String(w.id)===String(selected)?"selected":""}>${escapeHtml(w.name)}</option>`).join("");
 }
 function rackOptions(selected="") {
   return Array.from({length:10},(_,index)=>`<option value="R-${String(index+1).padStart(2,"0")}" ${selected===`R-${String(index+1).padStart(2,"0")}`?"selected":""}>R-${String(index+1).padStart(2,"0")}</option>`).join("");
@@ -151,20 +151,20 @@ async function renderDashboard() {
     ["Out of stock",data.out_of_stock_count,"⌑","No stock at any location"],
     ["Total racks",data.total_racks,"▤","Across all warehouses"]
   ];
-  const bars=data.warehouses.map(w=>({label:w.location,value:w.total_quantity}));
+  const bars=data.warehouses.map(w=>({label:w.name,value:w.total_quantity}));
   const rows=data.recent_products.slice(0,5).map(p=>productRow(p,false)).join("");
   content.innerHTML=pageHead(`Good ${greeting}, ${escapeHtml(employee.split(/\s+/)[0])}`,"Here's what's happening across your warehouses today.",'<button class="btn" data-export-overview>↗ &nbsp;Export overview</button><button class="btn btn-primary" data-page-link="add-product">＋ &nbsp;Add item</button>')+
     `<div class="stats-grid dashboard-stats">${stats.map(s=>`<article class="stat-card"><div class="stat-top">${s[0]}<span class="stat-icon">${s[2]}</span></div><div class="stat-value">${number(s[1])}</div><div class="stat-foot">${escapeHtml(s[3])}</div></article>`).join("")}</div>
     <div class="dashboard-grid"><section class="card"><div class="card-header"><div><h2>Inventory overview</h2><p>Current stock by warehouse</p></div><button class="muted-link" data-page-link="analytics">View analytics →</button></div><div class="chart-wrap"><canvas id="overviewChart"></canvas></div></section>
-    <section class="card"><div class="card-header"><div><h2>Warehouse distribution</h2><p>Current inventory by location</p></div><button class="muted-link" data-page-link="warehouses">View all →</button></div><div class="warehouse-bars">${data.warehouses.map(w=>`<div class="warehouse-bar-item"><span class="warehouse-name">${escapeHtml(w.location)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(2,Math.round(w.total_quantity/Math.max(1,...data.warehouses.map(x=>x.total_quantity))*100))}%"></div></div><span class="bar-value">${number(w.total_quantity)}</span></div>`).join("")}</div></section></div>
+    <section class="card"><div class="card-header"><div><h2>Warehouse distribution</h2><p>Current inventory by warehouse</p></div><button class="muted-link" data-page-link="warehouses">View all →</button></div><div class="warehouse-bars">${data.warehouses.map(w=>`<div class="warehouse-bar-item"><span class="warehouse-name">${escapeHtml(w.name)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(2,Math.round(w.total_quantity/Math.max(1,...data.warehouses.map(x=>x.total_quantity))*100))}%"></div></div><span class="bar-value">${number(w.total_quantity)}</span></div>`).join("")}</div></section></div>
     <div class="dashboard-grid"><section class="card table-card"><div class="table-top"><h2>Recently added items</h2><button class="muted-link" data-page-link="products">View inventory →</button></div>${table(["ITEM","CATEGORY","QUANTITY","STORAGE LOCATION","STATUS"],rows,"No items registered.")}</section>
     <section class="card"><div class="card-header"><div><h2>Low stock alerts</h2><p>Items that need replenishment</p></div><span class="pill pill-amber">${data.low_stock_count+data.out_of_stock_count} alerts</span></div><div>${[...data.out_of_stock,...data.low_stock].slice(0,4).map(p=>`<div class="alert-row"><i class="alert-dot"></i><strong>${escapeHtml(p.name)}</strong><small>${number(p.quantity)} left · ${escapeHtml(p.locations[0]?.warehouse_code||"—")}</small></div>`).join("")||'<div class="empty-state">All items are above their minimum stock levels.</div>'}</div><div class="card-header" style="margin:22px 0 4px"><div><h2>Recent activity</h2><p>Latest stock movements</p></div><button class="muted-link" data-page-link="movements">See all →</button></div><div class="activity-list">${movementRows(data.recent_movements.slice(0,4))||'<div class="empty-state">No stock movements recorded.</div>'}</div></section></div>`;
   drawBars($("#overviewChart"),bars.map(x=>({label:x.label,value:x.value})));
   content.querySelector(".page-heading").insertAdjacentHTML("afterend",`<section class="dashboard-visual" aria-label="Warehouse snapshot"><div class="dashboard-visual-copy"><span class="dashboard-visual-kicker">WAREHOUSE AT A GLANCE</span><strong>Every item has a place.</strong><p>Track stock from receiving to dispatch.</p></div><svg viewBox="0 0 220 130" role="img" aria-labelledby="warehouseArtTitle"><title id="warehouseArtTitle">Warehouse shelves and stocked boxes</title><path d="M18 48 110 12l92 36" fill="none" stroke="#fb923c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="46" width="164" height="74" rx="6" fill="#171717" stroke="#454545" stroke-width="2"/><path d="M29 66h162M52 67v48m116-48v48" stroke="#454545" stroke-width="2"/><rect x="68" y="82" width="30" height="30" rx="4" fill="#f97316"/><path d="M68 92h30M83 82v30" stroke="#fed7aa" stroke-width="2"/><rect x="113" y="76" width="34" height="36" rx="4" fill="#facc15"/><path d="M113 88h34m-17-12v36" stroke="#713f12" stroke-width="2"/><circle cx="181" cy="27" r="8" fill="#4ade80"/><circle cx="181" cy="27" r="15" fill="#4ade80" opacity=".15"/></svg></section>`);
 }
 async function renderWarehouses() {
-  content.innerHTML=pageHead("Warehouses","Manage locations, capacity and stock across your network.",'<button class="btn btn-primary" data-add-warehouse>＋ &nbsp;Add warehouse</button>')+
-  `<div class="warehouse-grid">${state.warehouses.map(w=>`<article class="card warehouse-card"><div class="warehouse-card-top"><div><h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.location)} · ${escapeHtml(w.description||"Regional distribution center")}</p></div><span class="warehouse-code">${escapeHtml(w.code)}</span></div><div class="warehouse-metrics"><div><strong>${number(w.total_products)}</strong><small>Items</small></div><div><strong>${number(w.total_quantity)}</strong><small>Stock units</small></div><div><strong>${number(w.total_racks)}</strong><small>Racks</small></div></div><div style="text-align:right;margin-top:13px"><button class="btn btn-sm" data-edit-warehouse="${w.id}">Edit details</button></div></article>`).join("")}</div>`;
+  content.innerHTML=pageHead("Warehouses","Manage warehouse stock and capacity across your network.",'<button class="btn btn-primary" data-add-warehouse>＋ &nbsp;Add warehouse</button>')+
+  `<div class="warehouse-grid">${state.warehouses.map(w=>`<article class="card warehouse-card"><div class="warehouse-card-top"><div><h3>${escapeHtml(w.name)}</h3></div><span class="warehouse-code">${escapeHtml(w.code)}</span></div><div class="warehouse-metrics"><div><strong>${number(w.total_products)}</strong><small>Items</small></div><div><strong>${number(w.total_quantity)}</strong><small>Stock units</small></div><div><strong>${number(w.total_racks)}</strong><small>Racks</small></div></div><div style="text-align:right;margin-top:13px"><button class="btn btn-sm" data-edit-warehouse="${w.id}">Edit name</button></div></article>`).join("")}</div>`;
 }
 async function renderCapacity() {
   content.innerHTML=pageHead("Rack capacity","See carton usage by warehouse, aisle and rack. Each rack holds 4 cartons; each aisle has 10 racks.")+
@@ -195,10 +195,68 @@ async function renderItems() {
   ["productFilter","productWarehouseFilter","productCategoryFilter"].forEach(id=>$("#"+id).addEventListener("input",update));update();
 }
 function renderAddProduct() {
-  content.innerHTML=pageHead("Add an item","Scan a label to fill the item code, name and quantity. Then choose its storage location.")+
-  `<form id="productForm" class="card" style="max-width:850px"><div class="form-grid"><div class="form-section-title">ITEM LABEL</div><div class="form-field span-2"><label for="itemLabelPhoto">Take or choose a photo of the item label</label><div class="ocr-upload"><input id="itemLabelPhoto" type="file" name="image" accept="image/*" capture="environment"><span id="ocrStatus" class="form-hint">The photo is read on this device. Use a clear label with Code, Name, Quantity and Units per carton.</span></div></div><div class="form-field"><label>Item code</label><input class="input" name="code" maxlength="32" placeholder="Read from label or generated automatically"></div><div class="form-field"><label>Item name <span class="required">*</span></label><input class="input" name="name" required minlength="2" placeholder="Read from label"></div><div class="form-field"><label>Quantity <span class="required">*</span></label><input class="input" name="quantity" type="number" min="0" step="1" required placeholder="Read from label"></div><div class="form-field"><label>Units per carton <span class="required">*</span></label><input class="input" name="units_per_carton" type="number" min="1" step="1" value="1" required><div class="form-hint">For CAP-0033, enter 1500 if one carton contains 1500 units.</div></div><div class="form-section-title">STORAGE LOCATION</div><div class="form-field"><label>Warehouse <span class="required">*</span></label><select class="select" name="warehouse_id" required><option value="">Select a warehouse</option>${warehouseOptions()}</select></div><div class="form-field"><label>Aisle number <span class="required">*</span></label><input class="input" name="shelf" required maxlength="30" placeholder="e.g. A-01"></div><div class="form-field"><label>Rack number <span class="required">*</span></label><select class="select" name="rack" required><option value="">Select a rack</option>${rackOptions()}</select></div></div><div class="form-actions"><button type="button" class="btn" data-page-link="products">Cancel</button><button class="btn btn-primary" type="submit">Save item</button></div></form>`;
+  content.innerHTML=pageHead("Add an item","Choose a warehouse to get an aisle, rack and row recommendation.")+
+  `<form id="productForm" class="card" style="max-width:850px"><div class="form-grid"><div class="form-section-title">ITEM LABEL</div><div class="form-field span-2"><label for="itemLabelPhoto">Take or choose a photo of the item label</label><div class="ocr-upload"><input id="itemLabelPhoto" type="file" name="image" accept="image/*" capture="environment"><span id="ocrStatus" class="form-hint">The photo is read on this device. Use a clear label with Code, Name, Quantity and Units per carton.</span></div></div><div class="form-field"><label>Item code</label><input class="input" name="code" maxlength="32" placeholder="Read from label or generated automatically"></div><div class="form-field"><label>Item name <span class="required">*</span></label><input class="input" name="name" required minlength="2" placeholder="Read from label"></div><div class="form-field"><label>Quantity <span class="required">*</span></label><input id="productQuantity" class="input" name="quantity" type="number" min="0" step="1" required placeholder="Read from label"></div><div class="form-field"><label>Units per carton <span class="required">*</span></label><input id="productUnitsPerCarton" class="input" name="units_per_carton" type="number" min="1" step="1" value="1" required><div class="form-hint">For CAP-0033, enter 1500 if one carton contains 1500 units.</div></div><div class="form-section-title">STORAGE LOCATION</div><div class="form-field span-2"><label>Warehouse <span class="required">*</span></label><select id="productWarehouse" class="select" name="warehouse_id" required><option value="">Select a warehouse</option>${warehouseOptions()}</select></div><div class="form-field"><label>Aisle number <span class="required">*</span></label><input id="productAisle" class="input" name="shelf" required maxlength="30" placeholder="Suggested after choosing a warehouse"></div><div class="form-field"><label>Rack number <span class="required">*</span></label><select id="productRack" class="select" name="rack" required><option value="">Select a rack</option>${rackOptions()}</select></div><div class="form-field"><label>Row number <span class="required">*</span></label><input id="productRow" class="input" name="row" required maxlength="30" placeholder="Suggested after choosing a warehouse"></div><div id="locationRecommendation" class="location-recommendation form-hint span-2" role="status" aria-live="polite">Select a warehouse to receive an aisle, rack and row recommendation.</div><input type="hidden" name="pallet" value="P-01"></div><div class="form-actions"><button type="button" class="btn" data-page-link="products">Cancel</button><button class="btn btn-primary" type="submit">Save item</button></div></form>`;
   $("#itemLabelPhoto").addEventListener("change",scanItemLabel);
   $("#productForm").addEventListener("submit",submitProduct);
+  setupLocationRecommendation();
+}
+function setupLocationRecommendation() {
+  const form=$("#productForm");
+  const warehouse=form.elements.namedItem("warehouse_id");
+  const aisle=form.elements.namedItem("shelf");
+  const rack=form.elements.namedItem("rack");
+  const row=form.elements.namedItem("row");
+  const pallet=form.elements.namedItem("pallet");
+  const status=$("#locationRecommendation");
+  let requestId=0,timer=0,manualLocation=false,applyingRecommendation=false;
+
+  const markManualLocation=()=>{
+    if(applyingRecommendation)return;
+    manualLocation=true;
+    pallet.value="P-01";
+  };
+  [aisle,rack,row].forEach(field=>{
+    field.addEventListener("input",markManualLocation);
+    field.addEventListener("change",markManualLocation);
+  });
+
+  const recommend=async()=>{
+    const warehouseId=Number(warehouse.value);
+    if(!warehouseId){status.textContent="Select a warehouse to receive an aisle, rack and row recommendation.";return;}
+    const quantity=Math.max(0,Number(form.elements.namedItem("quantity").value)||0);
+    const unitsPerCarton=Math.max(1,Number(form.elements.namedItem("units_per_carton").value)||1);
+    const currentRequest=++requestId;
+    status.textContent="Checking available aisle, rack and row…";
+    try{
+      const query=new URLSearchParams({quantity:String(quantity),units_per_carton:String(unitsPerCarton)});
+      const suggestion=await api(`/api/warehouses/${warehouseId}/location-recommendation?${query}`);
+      if(currentRequest!==requestId||Number(warehouse.value)!==warehouseId)return;
+      if(!manualLocation){
+        applyingRecommendation=true;
+        aisle.value=suggestion.aisle;
+        rack.value=suggestion.rack;
+        row.value=suggestion.row;
+        pallet.value=suggestion.pallet;
+        applyingRecommendation=false;
+      }
+      const prefix=manualLocation?"Suggested location":"Recommended location";
+      const fitText=suggestion.fits
+        ? `${suggestion.free_cartons} carton${suggestion.free_cartons===1?"":"s"} free.`
+        : `Only ${suggestion.free_cartons} carton${suggestion.free_cartons===1?"":"s"} free; split the quantity or choose another rack.`;
+      status.textContent=`${prefix}: Aisle ${suggestion.aisle} · Rack ${suggestion.rack} · Row ${suggestion.row}. ${fitText}${manualLocation?" Your selected location was kept.":""}`;
+    }catch(error){
+      if(currentRequest===requestId)status.textContent=`Couldn't recommend a location: ${error.message} Enter the aisle, rack and row manually.`;
+    }
+  };
+  const scheduleRecommendation=()=>{
+    window.clearTimeout(timer);
+    timer=window.setTimeout(recommend,200);
+  };
+
+  warehouse.addEventListener("change",()=>{manualLocation=false;scheduleRecommendation();});
+  form.elements.namedItem("quantity").addEventListener("input",scheduleRecommendation);
+  form.elements.namedItem("units_per_carton").addEventListener("input",scheduleRecommendation);
 }
 async function submitProduct(event) {
   event.preventDefault();const button=$('button[type="submit"]',event.currentTarget);button.disabled=true;button.textContent="Saving…";
@@ -276,16 +334,22 @@ async function renderSettings() {
   content.innerHTML=pageHead("Settings","Configure your workspace preferences.")+`<div class="settings-grid"><section class="card"><div class="card-header"><div><h2>Employee profile</h2><p>Used to identify stock movements recorded from this browser.</p></div></div><form id="settingsForm"><div class="form-field"><label>Employee name</label><input class="input" name="employee_name" value="${escapeHtml(localStorage.getItem("employeeName")||"Muhammad Hamza")}" required></div><div class="form-actions"><button class="btn btn-primary">Save preferences</button></div></form></section><section class="card"><div class="card-header"><div><h2>Workspace status</h2><p>Application and data overview</p></div></div><div class="settings-item"><span>API status</span><strong><span class="pill ${health.status==="ok"?"pill-green":"pill-red"}">${escapeHtml(health.status)}</span></strong></div><div class="settings-item"><span>Database</span><strong>SQLite · local</strong></div><div class="settings-item"><span>Image matching</span><strong>Local color + shape similarity</strong></div><div class="settings-item"><span>Active warehouses</span><strong>${state.warehouses.length}</strong></div><div class="settings-item"><span>Registered items</span><strong>${state.products.length}</strong></div><p class="form-hint">Visual matching is a lightweight image similarity fallback. YOLO or CLIP models are not configured.</p></section></div>`;
   $("#settingsForm").addEventListener("submit",event=>{event.preventDefault();localStorage.setItem("employeeName",new FormData(event.currentTarget).get("employee_name"));notify("Employee preference saved.");});
 }
+function closeModal(backdrop) {
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){backdrop.remove();return;}
+  if(backdrop.classList.contains("is-closing"))return;
+  backdrop.classList.add("is-closing");
+  window.setTimeout(()=>backdrop.remove(),180);
+}
 function openModal(title,body,saveText,submit) {
   document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop"><section class="modal"><button class="modal-close" aria-label="Close">×</button><h2>${title}</h2><form id="modalForm">${body}<div class="form-actions"><button type="button" class="btn modal-cancel">Cancel</button><button class="btn btn-primary">${saveText}</button></div></form></section></div>`);
-  const backdrop=$(".modal-backdrop");$(".modal-close",backdrop).onclick=()=>backdrop.remove();$(".modal-cancel",backdrop).onclick=()=>backdrop.remove();backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});$("#modalForm",backdrop).addEventListener("submit",async e=>{e.preventDefault();await submit(new FormData(e.currentTarget),backdrop);});
+  const backdrop=$(".modal-backdrop");$(".modal-close",backdrop).onclick=()=>closeModal(backdrop);$(".modal-cancel",backdrop).onclick=()=>closeModal(backdrop);backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeModal(backdrop);});$("#modalForm",backdrop).addEventListener("submit",async e=>{e.preventDefault();await submit(new FormData(e.currentTarget),backdrop);});
 }
 function warehouseForm(warehouse={}) {
   const editing=Boolean(warehouse.id);
-  openModal(editing?"Edit warehouse":"Add warehouse",`<div class="form-grid"><div class="form-field"><label>Warehouse ID</label><input class="input" name="code" value="${escapeHtml(warehouse.code||"WH-05")}" ${editing?"readonly required":"required"}></div><div class="form-field"><label>Warehouse name</label><input class="input" name="name" value="${escapeHtml(warehouse.name||"")}" required></div><div class="form-field"><label>City / location</label><input class="input" name="location" value="${escapeHtml(warehouse.location||"")}" required></div><div class="form-field span-2"><label>Description</label><textarea class="input" name="description" rows="2">${escapeHtml(warehouse.description||"")}</textarea></div></div>`,editing?"Save changes":"Create warehouse",async(data,backdrop)=>{const payload=Object.fromEntries(data);try{await api(editing?`/api/warehouses/${warehouse.id}`:"/api/warehouses",{method:editing?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});backdrop.remove();notify(editing?"Warehouse updated.":"Warehouse created.");await navigate("warehouses");}catch(error){notify(error.message,true);}});
+  openModal(editing?"Edit warehouse":"Add warehouse",`<div class="form-grid"><div class="form-field"><label>Warehouse ID</label><input class="input" name="code" value="${escapeHtml(warehouse.code||"WH-05")}" ${editing?"readonly required":"required"}></div><div class="form-field"><label>Warehouse name</label><input class="input" name="name" value="${escapeHtml(warehouse.name||"")}" required></div></div>`,editing?"Save changes":"Create warehouse",async(data,backdrop)=>{const payload=Object.fromEntries(data);try{await api(editing?`/api/warehouses/${warehouse.id}`:"/api/warehouses",{method:editing?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});closeModal(backdrop);notify(editing?"Warehouse updated.":"Warehouse created.");await navigate("warehouses");}catch(error){notify(error.message,true);}});
 }
 function productEdit(product) {
-  openModal("Edit item",`<div class="form-grid"><div class="form-field span-2"><label>Item name</label><input class="input" name="name" value="${escapeHtml(product.name)}" required></div><div class="form-field"><label>Category</label><input class="input" name="category" value="${escapeHtml(product.category)}" required></div><div class="form-field"><label>Brand</label><input class="input" name="brand" value="${escapeHtml(product.brand)}"></div><div class="form-field"><label>Barcode</label><input class="input" name="barcode" value="${escapeHtml(product.barcode||"")}"></div><div class="form-field"><label>Minimum stock threshold</label><input class="input" name="min_stock" type="number" min="0" value="${product.min_stock}"></div><div class="form-field"><label>Unit</label><input class="input" name="unit" value="${escapeHtml(product.unit)}"></div><div class="form-field"><label>Units per carton</label><input class="input" name="units_per_carton" type="number" min="1" value="${product.units_per_carton||1}" required></div><div class="form-field span-2"><label>Description</label><textarea class="input" name="description" rows="2">${escapeHtml(product.description)}</textarea></div></div>`,`Save changes`,async(data,backdrop)=>{const payload=Object.fromEntries(data);payload.min_stock=Number(payload.min_stock);payload.units_per_carton=Number(payload.units_per_carton);try{await api(`/api/products/${product.id}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});backdrop.remove();notify("Item details updated.");await navigate("products");}catch(error){notify(error.message,true);}});
+  openModal("Edit item",`<div class="form-grid"><div class="form-field span-2"><label>Item name</label><input class="input" name="name" value="${escapeHtml(product.name)}" required></div><div class="form-field"><label>Category</label><input class="input" name="category" value="${escapeHtml(product.category)}" required></div><div class="form-field"><label>Brand</label><input class="input" name="brand" value="${escapeHtml(product.brand)}"></div><div class="form-field"><label>Barcode</label><input class="input" name="barcode" value="${escapeHtml(product.barcode||"")}"></div><div class="form-field"><label>Minimum stock threshold</label><input class="input" name="min_stock" type="number" min="0" value="${product.min_stock}"></div><div class="form-field"><label>Unit</label><input class="input" name="unit" value="${escapeHtml(product.unit)}"></div><div class="form-field"><label>Units per carton</label><input class="input" name="units_per_carton" type="number" min="1" value="${product.units_per_carton||1}" required></div><div class="form-field span-2"><label>Description</label><textarea class="input" name="description" rows="2">${escapeHtml(product.description)}</textarea></div></div>`,`Save changes`,async(data,backdrop)=>{const payload=Object.fromEntries(data);payload.min_stock=Number(payload.min_stock);payload.units_per_carton=Number(payload.units_per_carton);try{await api(`/api/products/${product.id}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});closeModal(backdrop);notify("Item details updated.");await navigate("products");}catch(error){notify(error.message,true);}});
 }
 document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-page], [data-page-link]");if(link){event.preventDefault();navigate(link.dataset.page||link.dataset.pageLink);return;}
@@ -305,7 +369,7 @@ document.addEventListener("click",async event=>{
   if(event.target.closest("[data-export-overview]")) {
     try {
       const report=await api("/api/dashboard");
-      const rows=[["Warehouse","Location","Items","Stock quantity","Racks"],...report.warehouses.map(w=>[w.name,w.location,w.total_products,w.total_quantity,w.total_racks])];
+      const rows=[["Warehouse","Items","Stock quantity","Racks"],...report.warehouses.map(w=>[w.name,w.total_products,w.total_quantity,w.total_racks])];
       const csv=rows.map(row=>row.map(cell=>`"${String(cell).replace(/"/g,'""')}"`).join(",")).join("\r\n");
       const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),link=document.createElement("a");
       link.href=url;link.download="stockroom-warehouse-overview.csv";link.click();URL.revokeObjectURL(url);notify("Warehouse overview exported.");
@@ -316,6 +380,5 @@ document.addEventListener("click",async event=>{
     catch(error) { notify(error.message,true); }
   }
 });
-window.addEventListener("resize",()=>{if(state.page==="dashboard")$("#overviewChart")&&drawBars($("#overviewChart"),state.warehouses.map(w=>({label:w.location,value:w.total_quantity})));});
-$("#navigation").addEventListener("click",e=>{const button=e.target.closest("[data-page]");if(button)navigate(button.dataset.page);});
+window.addEventListener("resize",()=>{if(state.page==="dashboard")$("#overviewChart")&&drawBars($("#overviewChart"),state.warehouses.map(w=>({label:w.name,value:w.total_quantity})));});
 navigate("dashboard");

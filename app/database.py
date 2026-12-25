@@ -1,11 +1,13 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT_DIR / ".env")
 IS_VERCEL = os.getenv("VERCEL") == "1"
 DATABASE_URL = os.getenv("DATABASE_URL")
 

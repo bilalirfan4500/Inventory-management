@@ -368,6 +368,81 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
     return product_summary(product)
 
 
+@app.get("/api/warehouses/{warehouse_id}/location-recommendation")
+def recommend_location(
+    warehouse_id: int,
+    quantity: int = Query(default=0, ge=0),
+    units_per_carton: int = Query(default=1, ge=1),
+    db: Session = Depends(get_db),
+):
+    warehouse = db.get(Warehouse, warehouse_id)
+    if warehouse is None:
+        raise HTTPException(404, "Warehouse not found.")
+
+    locations = db.scalars(
+        select(InventoryLocation)
+        .where(InventoryLocation.warehouse_id == warehouse_id)
+        .options(selectinload(InventoryLocation.stocks).selectinload(InventoryStock.product))
+    ).all()
+    aisle_names = sorted({location.shelf for location in locations} or {"S-01"})
+    product_quantities: dict[tuple[str, str], dict[int, int]] = {}
+    product_carton_sizes: dict[int, int] = {}
+    locations_by_rack: dict[tuple[str, str], list[InventoryLocation]] = {}
+
+    for location in locations:
+        rack_key = (location.shelf, location.rack)
+        locations_by_rack.setdefault(rack_key, []).append(location)
+        for stock in location.stocks:
+            product = stock.product
+            if not product.active or stock.quantity <= 0:
+                continue
+            rack_products = product_quantities.setdefault(rack_key, {})
+            rack_products[product.id] = rack_products.get(product.id, 0) + stock.quantity
+            product_carton_sizes[product.id] = product.units_per_carton
+
+    required_cartons = _carton_count(quantity, units_per_carton)
+    candidates = []
+    for aisle in aisle_names:
+        for rack in RACK_NAMES:
+            rack_key = (aisle, rack)
+            used_cartons = sum(
+                _carton_count(product_quantity, product_carton_sizes[product_id])
+                for product_id, product_quantity in product_quantities.get(rack_key, {}).items()
+            )
+            free_cartons = max(0, RACK_CARTON_CAPACITY - used_cartons)
+            rack_locations = locations_by_rack.get(rack_key, [])
+            location = min(
+                rack_locations,
+                key=lambda item: (len(item.stocks), item.row, item.pallet, item.id),
+                default=None,
+            )
+            fits = free_cartons >= max(required_cartons, 1)
+            candidates.append(
+                {
+                    "aisle": aisle,
+                    "rack": rack,
+                    "row": location.row if location else "01",
+                    "pallet": location.pallet if location else "P-01",
+                    "used_cartons": used_cartons,
+                    "free_cartons": free_cartons,
+                    "required_cartons": required_cartons,
+                    "fits": fits,
+                }
+            )
+
+    recommendation = min(
+        candidates,
+        key=lambda item: (
+            not item["fits"],
+            -item["free_cartons"],
+            item["used_cartons"],
+            item["aisle"],
+            item["rack"],
+        ),
+    )
+    return {"warehouse_id": warehouse.id, **recommendation}
+
+
 @app.post("/api/products", status_code=201)
 async def create_product(
     name: str = Form(min_length=2, max_length=180),

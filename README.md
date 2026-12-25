@@ -27,7 +27,7 @@ python -m uvicorn app.main:app --reload
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the application and [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the API. Database tables are initialized on startup, and demo data is seeded idempotently if the database is empty. The standalone seed command can also be run again safely.
 
-The default SQLite database and uploaded images are stored in `data/`. Set `DATABASE_URL` to use a different SQLAlchemy-supported database URL, or `INVENTORY_DATA_DIR` to change the SQLite and upload data directory.
+The default SQLite database and uploaded images are stored in `data/`. The app loads `DATABASE_URL` from a root `.env` file when present (or from the process environment). Copy `.env.example` to `.env` and replace the example value with your database URL to use another SQLAlchemy-supported database, such as a Supabase PostgreSQL connection string. Keep `.env` private and do not commit database credentials. Set `INVENTORY_DATA_DIR` to change the SQLite and upload data directory.
 
 ## Deploy to Vercel
 

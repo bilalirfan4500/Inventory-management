@@ -151,7 +151,12 @@ def seed_data() -> None:
                     )
             db.flush()
 
-        if db.scalar(select(User.id).limit(1)) is None:
+        if (
+            db.scalar(select(User.id).limit(1)) is None
+            and db.scalar(
+                select(Product.id).where(Product.code.like("PRD-%")).limit(1)
+            ) is not None
+        ):
             employee = User(name="Muhammad Hamza", role="employee")
             db.add(employee)
             db.flush()
